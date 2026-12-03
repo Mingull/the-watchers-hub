@@ -7,7 +7,6 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Leckerli_One, Merriweather, Poppins, Roboto_Mono } from "next/font/google";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"], variable: "--font-sans" });
@@ -29,10 +28,14 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[locale]">) {
-	const { locale } = await params;
-	if (!hasLocale(routing.locales, locale)) {
-		notFound();
-	}
+	// const { locale } = await params;
+
+	// if (!hasLocale(routing.locales, locale)) {
+	// 	notFound();
+	// }
+
+	const { locale: raw } = await params;
+	const locale = hasLocale(routing.locales, raw) ? raw : routing.defaultLocale;
 
 	return (
 		<html lang={locale} suppressHydrationWarning>

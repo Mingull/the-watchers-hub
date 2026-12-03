@@ -67,6 +67,7 @@ export const StepOneCredentials = withForm({
 									/>
 									<InputGroupAddon align="inline-end">
 										<InputGroupButton
+											type="button"
 											onClick={() => {
 												setShowPasswordConfirm((prev) => !prev);
 											}}

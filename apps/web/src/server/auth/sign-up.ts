@@ -1,26 +1,51 @@
 "use server";
 
 import { auth } from "@/lib/auth";
+import { supabase } from "@/lib/supabase";
 import { userFranchises, userGenres } from "@mingull/database";
 import { db } from "@mingull/database/client";
+import { uploadAvatar } from "./upload-avatar";
 
 type SignUpParams = {
 	email: string;
 	password: string;
-	firstName: string;
-	lastName: string;
 	username: string;
+	bio?: string;
+	image?: File;
 	franchises?: string[];
 	genres?: string[];
 };
 
-export async function signUp({ email, password, firstName, lastName, username, franchises, genres }: SignUpParams) {
+export async function signUp({ email, password, username, bio, image, franchises, genres }: SignUpParams) {
 	// Sign up the user
 	let session: Awaited<ReturnType<typeof auth.api.signUpEmail>>;
+	let responseHeaders: Headers;
 	try {
-		session = await auth.api.signUpEmail({ body: { email, password, firstName, lastName, name: `${firstName} ${lastName}`, username } });
+		const { headers, response } = await auth.api.signUpEmail({ returnHeaders: true, body: { email, password, bio, username, name: username } });
+		responseHeaders = headers;
+		session = response;
 	} catch (error) {
 		return { error: error instanceof Error ? error : new Error("Failed to sign up.") };
+	}
+
+	// When user is successfully signed up, upload their avatar if it is provided
+	let uploadedAvatar: { path: string; url: string } | undefined;
+	if (image) {
+		try {
+			uploadedAvatar = await uploadAvatar(session.user.id, image);
+
+			await auth.api.updateUser({
+				headers: { cookie: responseHeaders.get("set-cookie") ?? "" },
+				body: { image: uploadedAvatar.url },
+			});
+		} catch (error) {
+			// Clean up the uploaded file if saving its URL failed.
+			if (uploadedAvatar) {
+				await supabase.storage.from("avatars").remove([uploadedAvatar.path]);
+			}
+
+			return { error: error instanceof Error ? error : new Error("Failed to save profile picture.") };
+		}
 	}
 
 	// When user is successfully signed up, save their franchises and genres in the database if they are provided

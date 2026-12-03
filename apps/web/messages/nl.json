@@ -45,9 +45,8 @@
 					"title": "Je profiel instellen",
 					"subtitle": "Vertel ons iets over jezelf.",
 					"fields": {
-						"first-name": { "label": "Voornaam", "placeholder": "John" },
-						"last-name": { "label": "Achternaam", "placeholder": "Doe" },
-						"username": { "label": "Gebruikersnaam", "placeholder": "johndoe" }
+						"username": { "label": "Gebruikersnaam", "placeholder": "johndoe" },
+						"bio": { "label": "Bio", "placeholder": "Vertel ons iets over jezelf" }
 					}
 				},
 				"preferences": {

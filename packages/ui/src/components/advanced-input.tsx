@@ -75,7 +75,7 @@ export function AdvancedInput({ id, requirements, onStrengthChange, className, p
 	const getStrength = onStrengthChange ?? getDefaultStrength;
 
 	return (
-		<div className={cn("group space-y-2", className)}>
+		<div className={cn("group/advanced-input space-y-2", className)}>
 			{/* Password input field with toggle visibility button */}
 			<InputGroup>
 				<InputGroupInput
@@ -99,7 +99,10 @@ export function AdvancedInput({ id, requirements, onStrengthChange, className, p
 							type="button"
 							variant="ghost"
 							className="text-muted-foreground/80 absolute top-1/2 right-0 -translate-y-1/2"
-							onClick={toggleVisibility}
+							onClick={(e) => {
+								e.stopPropagation();
+								toggleVisibility();
+							}}
 							aria-label={isVisible ? "Hide password" : "Show password"}
 							aria-pressed={isVisible}
 							aria-controls="password"
@@ -112,7 +115,7 @@ export function AdvancedInput({ id, requirements, onStrengthChange, className, p
 				:	null}
 			</InputGroup>
 
-			<div className="hidden space-y-2 group-focus-within:block">
+			<div className="hidden space-y-2 group-has-[input:focus]/advanced-input:block">
 				{/* Password strength indicator */}
 				<div
 					className="bg-border mt-3 mb-4 h-1 w-full overflow-hidden rounded-full"

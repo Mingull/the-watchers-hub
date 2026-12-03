@@ -1,13 +1,13 @@
 "use client";
 
 import { Link, usePathname } from "@/i18n/navigation";
-import { Button } from "@mingull/ui/components/button";
+import { buttonVariants } from "@mingull/ui/components/button";
 import { useLocale } from "next-intl";
 import { usePathname as useNextPathname, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import ReactCountryFlag from "react-country-flag";
 
-export function LanguageSelector({ size = "default" }: { size?: "default" | "sm";}) {
+export function LanguageSelector({ size = "default" }: { size?: "default" | "sm" }) {
 	const locale = useLocale();
 	const pathname = usePathname();
 	const nextPathname = useNextPathname();
@@ -39,16 +39,14 @@ export function LanguageSelector({ size = "default" }: { size?: "default" | "sm"
 	const href = params ? { pathname: pathname as ExtractDynamicPath<typeof pathname>, params, query } : { pathname: pathname as ExtractStaticPath<typeof pathname>, query };
 
 	return (
-		<Button size={size ?? "sm"} variant="ghost" aria-label="Switch language" asChild>
-			<Link href={href} locale={locale === "en" ? "nl" : "en"}>
-				<ReactCountryFlag
-					countryCode={locale === "en" ? "GB" : "NL"}
-					className="h-6 w-6 md:h-4 md:w-4"
-					svg
-					style={{ width: size === "sm" ? "1rem" : "1.5rem", height: size === "sm" ? "1rem" : "1.5rem" }}
-				/>
-			</Link>
-		</Button>
+		<Link href={href} locale={locale === "en" ? "nl" : "en"} aria-label="Switch language" className={buttonVariants({ variant: "ghost", size: size ?? "sm" })}>
+			<ReactCountryFlag
+				countryCode={locale === "en" ? "GB" : "NL"}
+				className="h-6 w-6 md:h-4 md:w-4"
+				svg
+				style={{ width: size === "sm" ? "1rem" : "1.5rem", height: size === "sm" ? "1rem" : "1.5rem" }}
+			/>
+		</Link>
 	);
 }
 

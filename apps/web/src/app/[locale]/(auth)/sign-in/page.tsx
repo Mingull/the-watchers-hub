@@ -1,5 +1,5 @@
 import { LanguageSelector } from "@/components/language-selector";
-import { SignInForm } from "@/components/signin-form";
+// import { SignInForm } from "@/components/signin-form";
 import { BackgroundBoxes } from "@mingull/ui/components/background-boxes";
 
 export default function SignInPage() {
@@ -9,7 +9,7 @@ export default function SignInPage() {
 				<LanguageSelector />
 			</div>
 			<div className="relative z-10 w-full max-w-md">
-				<SignInForm />
+				{/* <SignInForm /> */}
 			</div>
 			{/* Here comes background if possible */}
 			<BackgroundBoxes cell={48} />

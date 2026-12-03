@@ -1,6 +1,5 @@
 "use client";
 
-import { useStepperize } from "@/hooks/stepper/use-stepperize";
 import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/client";
 import { signUp } from "@/server/auth/sign-up";
@@ -10,9 +9,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { FieldSet } from "@mingull/ui/components/field";
 import { useAppForm } from "@mingull/ui/hooks/forms";
 import { cn } from "@mingull/ui/lib/utils";
+import { defineStepper } from "@stepperize/react/headless";
 import { revalidateLogic } from "@tanstack/react-form";
-import { Eye } from "lucide-react";
-import { motion } from "motion/react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Balancer } from "react-wrap-balancer";
@@ -39,8 +38,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
 			const { error } = await signUp({
 				email: value.stepOne.email,
 				password: value.stepOne.password,
-				firstName: value.stepTwo.firstName,
-				lastName: value.stepTwo.lastName,
+				bio: value.stepTwo.bio,
 				username: value.stepTwo.username,
 				franchises: value.stepThree.interestedFranchises,
 				genres: value.stepThree.interestedGenres,
@@ -57,70 +55,82 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
 		},
 	});
 
-	const stepper = useStepperize([
-		{ id: "credentials", title: t("steps.credentials.title"), subtitle: t("steps.credentials.subtitle") },
-		{ id: "personal-info", title: t("steps.personal-info.title"), subtitle: t("steps.personal-info.subtitle") },
-		{ id: "preferences", title: t("steps.preferences.title"), subtitle: t("steps.preferences.subtitle") },
-	]);
+	const stepper = defineStepper(
+		[
+			{ id: "credentials", title: t("steps.credentials.title"), subtitle: t("steps.credentials.subtitle"), schema: stepOneSchema },
+			{ id: "personal-info", title: t("steps.personal-info.title"), subtitle: t("steps.personal-info.subtitle"), schema: stepTwoSchema },
+			{ id: "preferences", title: t("steps.preferences.title"), subtitle: t("steps.preferences.subtitle"), schema: stepThreeSchema },
+		],
+		{ linear: true },
+	).useStepper();
 
 	const handleSignInProvider = async (provider: "google" | "discord") => {
 		await authClient.signIn.social({ provider, callbackURL: "/dashboard" });
 	};
 
 	return (
-		<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="grid grid-cols-subgrid gap-3">
-			{/* Vertical stepper indicator */}
-			<Card className="col-span-2">
-				<CardContent className="flex gap-4">
-					{stepper.data.map((step, index) => (
-						<div key={index} className="flex w-full flex-col items-center gap-2" onClick={() => stepper.goTo(step.id)}>
-							<span className={cn("bg-muted flex h-8 w-8 items-center justify-center rounded-full border", stepper.index === index && "border-primary border-2")}>
-								{index + 1}
-							</span>
-							<span className="font-medium">{step.title}</span>
-							<span className="text-muted-foreground text-center text-xs">{step.subtitle}</span>
-						</div>
-					))}
+		<div className={cn("flex w-full flex-col gap-4", className)} {...props}>
+			<Card>
+				<CardContent className="flex gap-2 sm:gap-4">
+					{stepper.steps.map((step, index) => {
+						const isComplete = stepper.state(step.id) === "complete";
+						const isCurrent = stepper.index === index;
+
+						return (
+							<button
+								key={step.id}
+								type="button"
+								className="flex min-w-0 flex-1 flex-col items-center gap-2 rounded-lg px-1 py-1 text-center"
+								onClick={() => stepper.goTo(step.id)}
+								aria-current={isCurrent ? "step" : undefined}
+							>
+								<span
+									className={cn(
+										"bg-muted flex size-8 items-center justify-center rounded-full border text-sm font-medium",
+										isCurrent && "border-primary border-2",
+										isComplete && "bg-primary text-primary-foreground border-primary",
+									)}
+								>
+									{isComplete ?
+										<Check className="size-4" />
+									:	index + 1}
+								</span>
+								<span className="truncate text-xs font-medium text-balance sm:text-sm">{step.title}</span>
+								<span className="text-muted-foreground hidden text-xs text-balance sm:block">{step.subtitle}</span>
+							</button>
+						);
+					})}
 				</CardContent>
 			</Card>
-			{/* Title and description card */}
-			<Card className={cn("flex flex-col gap-6 backdrop-blur-md", className)} {...props}>
-				<CardHeader>
-					<div className="flex flex-col items-center gap-2">
-						<a href="#" className="flex flex-col items-center gap-2 font-medium">
-							<div className="flex size-8 items-center justify-center rounded-md">
-								<Eye size={64} />
-							</div>
-							<span className="sr-only">Fitness Trainer Platform</span>
-						</a>
-						<CardTitle>{t("title", { title: "The Watchers Hub" })}</CardTitle>
-						<CardDescription>
-							<Balancer>{t("subtitle", { title: "The Watchers Hub" })}</Balancer>
-						</CardDescription>
-					</div>
-				</CardHeader>
-				<CardContent></CardContent>
-			</Card>
-			{/* Main sign-up form */}
+
+			{/* <Card className="flex flex-col justify-center gap-6 border backdrop-blur-md"></Card> */}
+
 			<Card>
-				<CardContent>
+				<CardHeader className="items-center text-center">
+					<CardTitle className="text-xl">{t("title", { title: "The Watchers Hub" })}</CardTitle>
+					<CardDescription>
+						<Balancer>{t("subtitle", { title: "The Watchers Hub" })}</Balancer>
+					</CardDescription>
+				</CardHeader>
+				<CardContent className="pt-5">
 					<form
 						onSubmit={(e) => {
 							e.preventDefault();
 							form.handleSubmit();
 						}}
 					>
-						<div className="flex flex-col gap-4">
+						<div className="flex flex-col gap-5">
 							{errorMessage ?
-								<div className="text-center text-red-500">{errorMessage}</div>
+								<div className="text-destructive text-center text-sm">{errorMessage}</div>
 							:	null}
 							<FieldSet className="flex flex-col gap-4">
 								{stepper.index === 0 && (
-									<form.FormGroup name="stepOne" validators={{ onDynamic: stepOneSchema }} onGroupSubmit={() => stepper.next()}>
+									<form.FormGroup name="stepOne" validators={{ onDynamic: stepOneSchema }} onGroupSubmit={({ value }) => stepper.next(value)}>
 										{(formGroup) => (
 											<div className="flex flex-col gap-3">
 												<StepOneCredentials form={form} className={cn()} />
-												<Button onClick={formGroup.handleSubmit} disabled={form.state.isSubmitting}>
+												<span></span>
+												<Button type="button" onClick={formGroup.handleSubmit} disabled={form.state.isSubmitting}>
 													{t("actions.next")}
 												</Button>
 											</div>
@@ -129,15 +139,15 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
 								)}
 
 								{stepper.index === 1 && (
-									<form.FormGroup name="stepTwo" validators={{ onDynamic: stepTwoSchema }} onGroupSubmit={() => stepper.next()}>
+									<form.FormGroup name="stepTwo" validators={{ onDynamic: stepTwoSchema }} onGroupSubmit={({ value }) => stepper.next(value)}>
 										{(formGroup) => (
 											<div className="flex flex-col gap-3">
 												<StepTwoPersonalInfo form={form} className={cn()} />
 												<div className="flex flex-row gap-3">
-													<Button variant="outline" className="flex-1" onClick={() => stepper.prev()}>
+													<Button type="button" variant="outline" className="flex-1" onClick={() => stepper.prev()}>
 														{t("actions.back")}
 													</Button>
-													<Button className="flex-1" onClick={formGroup.handleSubmit} disabled={form.state.isSubmitting}>
+													<Button type="button" className="flex-1" onClick={formGroup.handleSubmit} disabled={form.state.isSubmitting}>
 														{t("actions.next")}
 													</Button>
 												</div>
@@ -146,16 +156,16 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
 									</form.FormGroup>
 								)}
 								{stepper.index === 2 && (
-									<form.FormGroup name="stepThree" validators={{ onDynamic: stepThreeSchema }} onGroupSubmit={() => stepper.next()}>
+									<form.FormGroup name="stepThree" validators={{ onDynamic: stepThreeSchema }} onGroupSubmit={() => form.handleSubmit()}>
 										{(formGroup) => (
 											<div className="flex flex-col gap-3">
 												<StepThreePreferences form={form} className={cn()} />
 												<div className="flex flex-row gap-3">
-													<Button variant="outline" className="flex-1" onClick={() => stepper.prev()}>
+													<Button type="button" variant="outline" className="flex-1" onClick={() => stepper.prev()}>
 														{t("actions.back")}
 													</Button>
-													<Button className="flex-1" onClick={formGroup.handleSubmit} disabled={form.state.isSubmitting}>
-														{t("actions.next")}
+													<Button type="button" className="flex-1" onClick={formGroup.handleSubmit} disabled={form.state.isSubmitting}>
+														{t("actions.create")}
 													</Button>
 												</div>
 											</div>
@@ -219,6 +229,6 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
 					</div>
 				</CardFooter>
 			</Card>
-		</motion.div>
+		</div>
 	);
 }

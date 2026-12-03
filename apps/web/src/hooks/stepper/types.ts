@@ -3,3 +3,9 @@ export type Step<T extends string = string> = {
 	title: string;
 	subtitle?: string;
 };
+
+export type StepStatus = "pending" | "active" | "completed";
+
+export type DefinedStep<T extends string = string> = Step<T> & {
+	status: StepStatus;
+};

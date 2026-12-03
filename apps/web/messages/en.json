@@ -45,9 +45,8 @@
 					"title": "Set up your profile",
 					"subtitle": "Tell us a little about yourself.",
 					"fields": {
-						"first-name": { "label": "First name", "placeholder": "John" },
-						"last-name": { "label": "Last name", "placeholder": "Doe" },
-						"username": { "label": "Username", "placeholder": "johndoe" }
+						"username": { "label": "Username", "placeholder": "johndoe" },
+						"bio": { "label": "Bio", "placeholder": "Tell us about yourself" }
 					}
 				},
 				"preferences": {

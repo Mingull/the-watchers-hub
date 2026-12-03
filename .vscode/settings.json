@@ -1,4 +1,5 @@
 {
+	"js/ts.preferences.importModuleSpecifier": "non-relative",
 	"tailwindCSS.classAttributes": ["class", "className", "labelClassName", "headerClassName", "contentContainerClassName"],
 	"tailwindCSS.classFunctions": ["cva", "cn"],
 	"i18n-ally.localesPaths": ["apps/app/messages", "apps/web/messages", "apps/web/src/i18n"],

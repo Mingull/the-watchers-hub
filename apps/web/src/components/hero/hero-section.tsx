@@ -19,7 +19,7 @@ export function HeroSection({ hasQuery, query, resultsCount, onQueryChange, chil
 			className="mx-auto w-full max-w-5xl"
 			initial={false}
 			variants={{
-				idle: { marginTop: 96 },
+				idle: { marginTop: 128 },
 				searching: { marginTop: 42 },
 			}}
 			animate={hasQuery ? "searching" : "idle"}

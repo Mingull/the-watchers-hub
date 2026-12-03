@@ -15,7 +15,7 @@ const subtitleVariants = { idle: { fontSize: "1rem" }, searching: { fontSize: "0
 export function HeroContent({ hasQuery = false }: HeroContentProps) {
 	const t = useTranslations("homepage.hero");
 	return (
-		<m.div layout className="mb-8 text-center" variants={{ idle: { marginBottom: 112 }, searching: { marginBottom: 56 } }} animate={hasQuery ? "searching" : "idle"}>
+		<m.div layout className="mb-8 text-center" variants={{ idle: { marginBottom: 144 }, searching: { marginBottom: 56 } }} animate={hasQuery ? "searching" : "idle"}>
 			<m.p
 				initial={false}
 				variants={eyebrowVariants}

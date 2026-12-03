@@ -4,7 +4,7 @@ import { z } from "zod";
 export const passwordRequirements = defineRequirements(({ min, regex, noRepeats }) => [
 	min(8, "Password must be at least 8 characters long"),
 	regex(/[0-9]/, "Password must contain at least 1 numbers"),
-	regex(/[a-z]/, "Password must contain at least 1 lowercase letters"),
+	// regex(/[a-z]/, "Password must contain at least 1 lowercase letters"),
 	regex(/[A-Z]/, "Password must contain at least 1 uppercase letter"),
 	regex(/[^a-zA-Z0-9]/, "Password must contain at least 1 special character"),
 	noRepeats(3, "Password must not contain more than 3 repeating characters", ["hidden"]),
@@ -22,9 +22,9 @@ export const stepOneSchema = z
 	});
 
 export const stepTwoSchema = z.object({
+	pictureUrl: z.url("Invalid picture URL").optional(),
 	username: z.string().min(2, { error: "Username must be at least 2 characters long" }),
-	firstName: z.string().min(2, { error: "First name must be at least 2 characters long" }),
-	lastName: z.string().min(2, { error: "Last name must be at least 2 characters long" }),
+	bio: z.string().min(2, { error: "Bio must be at least 2 characters long" }).optional(),
 });
 
 export const stepThreeSchema = z.object({

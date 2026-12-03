@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ui.shadcn.com/schema.json",
-	"style": "radix-nova",
+	"style": "base-nova",
 	"rsc": true,
 	"tsx": true,
 	"tailwind": {
@@ -12,11 +12,11 @@
 	},
 	"iconLibrary": "lucide",
 	"aliases": {
-		"components": "@mingull/ui/components",
+		"components": "@mingull/ui/c",
 		"hooks": "@mingull/ui/hooks",
 		"lib": "@mingull/ui/lib",
 		"utils": "@mingull/ui/lib/utils",
-		"ui": "@mingull/ui/components"
+		"ui": "@mingull/ui/c"
 	},
 	"menuColor": "default",
 	"menuAccent": "bold",
